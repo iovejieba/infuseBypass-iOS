@@ -1,0 +1,53 @@
+name: Validate iOS patcher
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Test validation and unsafe input rejection
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Lint the wildcard hook source
+        run: python3 tests/lint_objc.py
+
+      - name: Build real iOS framework
+        run: bash scripts/build.sh
+
+      - name: Test wildcard hooks against the real ObjC runtime
+        run: |
+          xcrun clang++ -fobjc-arc -framework Foundation tests/runtime.mm -o build/runtime-test
+          build/runtime-test
+
+      - name: Test real iOS IPA patching and re-signing
+        run: python3 tests/smoke.py
+
+      - name: Save the built iOS framework
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: InfuseBypass-ios-framework
+          path: build/products/Release-iphoneos/InfuseBypass.framework/
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Save synthetic fixtures for workflow testing
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: synthetic-ios-fixtures
+          path: |
+            build/smoke/Synthetic_iOS_input.ipa
+            build/smoke/Synthetic_iOS_patched.ipa
+          retention-days: 1
+          if-no-files-found: error

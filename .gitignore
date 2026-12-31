@@ -1,0 +1,14 @@
+build/
+.theos/
+packages/
+*.deb
+.DS_Store
+*.ipa
+__pycache__/
+work/
+dist/
+.cred.tmp
+.up.tmp
+.run.tmp
+.rel.tmp
+.curl.cfg
