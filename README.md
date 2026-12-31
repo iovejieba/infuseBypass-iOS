@@ -155,12 +155,19 @@ on the runner.
 
 ### Field verification
 
-Not yet tested on a physical iOS device from this repo. The tvOS sibling passed
-on an Apple TV with Infuse 8.5.11 (Pro unlocked), and the iOS 8.5.13 IAP classes
-are structurally identical, but **installation, launch, and Pro activation must
-be tested with your own iOS IPA**.
+Reported by the operator on a physical iOS device (2027-01-01), Infuse 8.5.13:
 
-To check on device: watch the log for
+| Check | Result |
+|---|---|
+| Sideload the output IPA | pass |
+| App launches on iOS | pass |
+| **Pro unlocked** | **pass** |
+
+Pro activating is the claim that matters: it means the replaced selectors are
+the ones the app actually reads its entitlement from, not just that the bundle
+installs.
+
+To check on a new build: watch the log for
 `[InfuseBypass] wildcard pass done, N method(s) replaced` (`N == 0` means the
 family scan found nothing), then open a Pro-only feature without a purchase.
 
